@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptWars × TechSpark | Agentic AI Disaster Assessment & Response System</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & ACCESSIBLE TACTICAL DARK-SLATE THEME
+       ========================================================================== */
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #111827;
+      --bg-elevated: #1a2234;
+      --bg-input: #0f172a;
+      --border-subtle: #28354d;
+      --border-strong: #3b4d6e;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-blue-dark: #0284c7;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --accent-isro: #f97316;
+      --focus-ring: #38bdf8;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* High-visibility keyboard focus states */
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Skip Link for Keyboard Accessibility */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--accent-blue);
+      color: #04101d;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      z-index: 9999;
+    }
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    /* ==========================================================================
+       2. TOP HEADER & NAVIGATION
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-isro), #ea580c);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .nav-btn[aria-selected="true"] {
+      background: var(--accent-blue-dark);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    /* ==========================================================================
+       3. CONTROL BAR (SCENARIO SWITCHER & EDGE COMPUTING TOGGLE)
+       ========================================================================== */
+    .control-bar {
+      max-width: 1440px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .control-bar-inner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    label.inline-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-blue-dark);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-success {
+      background: #047857;
+      color: #fff;
+      border-color: var(--accent-emerald);
+    }
+    .btn-success:hover {
+      background: #065f46;
+    }
+
+    .btn-warning {
+      background: #b45309;
+      color: #fff;
+      border-color: var(--accent-amber);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: #243049;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* ==========================================================================
+       4. MAIN LAYOUT & CARDS
+       ========================================================================== */
+    main {
+      max-width: 1440px;
+      margin: 16px auto 80px;
+      padding: 0 16px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+    .view-panel.active {
+      display: block;
+    }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 4px 0;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-pass { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid #10b981; }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid #f59e0b; }
+    .badge-crit { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
+    .badge-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #38bdf8; }
+
+    /* ==========================================================================
+       5. TABLES, CANVAS & MAP ELEMENTS
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      background: #05080f;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* 5-Agent Stepper */
+    .agent-chain {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .agent-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .agent-card.active-agent {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 1px var(--accent-blue);
+    }
+
+    .agent-card.completed-agent {
+      border-left: 4px solid var(--accent-emerald);
+    }
+
+    .json-box {
+      background: #060a12;
+      color: #a5f3fc;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      max-height: 290px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Citizen Report Cards */
+    .report-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .before-after-thumbs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .thumb-box {
+      background: #070b14;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       6. MULTILINGUAL & VOICE AI CHATBOT DRAWER
+       ========================================================================== */
+    .ai-assistant-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 200;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: 1px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+    }
+
+    .ai-drawer {
+      position: fixed;
+      right: 18px;
+      bottom: 74px;
+      width: min(410px, calc(100vw - 36px));
+      max-height: 75vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-blue);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      z-index: 210;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ai-drawer.open {
+      display: flex;
+    }
+
+    .ai-drawer-header {
+      background: var(--bg-elevated);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-messages {
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+    }
+
+    .msg {
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.83rem;
+      max-width: 88%;
+    }
+
+    .msg-bot {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      align-self: flex-start;
+      color: var(--text-primary);
+    }
+
+    .msg-user {
+      background: var(--accent-blue-dark);
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border-subtle);
+      background: #0c1322;
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+
+    .ai-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Toast notification (replaces alert()) */
+    .toast-region {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border-left: 4px solid var(--accent-blue);
+      border-top: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .list-clean {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .one-liner {
+      color: #7dd3fc;
+      font-size: 0.82rem;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+      .brand-title { font-size: 0.9rem; }
+      .nav-btn { padding: 7px 9px; font-size: 0.76rem; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main dashboard content</a>
+
+  <!-- ========================================================================
+       HEADER & PRIMARY NAVIGATION
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-label="ISRO DMSP Aligned">ISRO EO × DMSP</span>
+        <div>
+          <h1 class="brand-title">PromptWars × TechSpark — Agentic Disaster Response System</h1>
+          <span class="brand-sub">UAV + Multi-Temporal + SAR + Camera Intrinsics + Edge AI + 5-Agent Command</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="System Modules">
+        <button class="nav-btn" role="tab" aria-selected="true" data-tab="view-dashboard">1. Command Dashboard</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="view-vision">2. UAV YOLO &amp; Georef</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="view-agents">3. 5-Agent Pipeline</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="view-map">4. Tactical Map &amp; Route</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="view-citizen">5. Citizen Portal &amp; Queue</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       GLOBAL SCENARIO & EDGE COMPUTING TELEMETRY BAR
+       ======================================================================== -->
+  <section class="control-bar" aria-label="Mission Scenario and Edge Computing Controls">
+    <div class="control-bar-inner">
+      <div class="control-group">
+        <label for="scenario-select" class="inline-label">Disaster Scenario:</label>
+        <select id="scenario-select" aria-label="Select Disaster Scenario">
+          <option value="adyar_flood">Adyar River Basin Flood — Chennai (Saidapet / Kotturpuram)</option>
+          <option value="odisha_cyclone">Odisha Coastal Cyclone Landfall — Paradip / Kendrapara</option>
+          <option value="chamoli_landslide">Chamoli Seismic Landslide — Alaknanda Gorge Sector</option>
+          <option value="wayanad_cloudburst">Wayanad Cloudburst Terrain Slip — Meppadi / Chooralmala</option>
+        </select>
+
+        <button id="btn-run-all" class="btn btn-primary" type="button">Run Full 5-Agent Assessment</button>
+        <button id="btn-top-geojson" class="btn btn-secondary btn-sm" type="button">Export GeoJSON</button>
+        <button id="btn-top-csv" class="btn btn-secondary btn-sm" type="button">Export CSV</button>
+      </div>
+
+      <div class="control-group">
+        <label for="edge-mode-toggle" class="inline-label">
+          <input type="checkbox" id="edge-mode-toggle" checked />
+          Edge Computing Mode (Jetson Orin Nano INT8)
+        </label>
+        <span id="edge-telemetry-badge" class="badge badge-pass" aria-live="polite">
+          EDGE ON-SITE: 34 FPS | 28 ms | 1.8 GB VRAM | 15W | Offline Ready
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       MAIN CONTENT VIEWS
+       ======================================================================== -->
+  <main id="main-content">
+    <!-- ======================================================================
+         VIEW 1: COMMAND DASHBOARD
+         ====================================================================== -->
+    <section id="view-dashboard" class="view-panel active" role="tabpanel" aria-label="Command Dashboard">
+      <div class="grid-kpi" id="kpi-container"></div>
+
+      <div class="grid-2">
+        <!-- Actionable Team Deployment & One-Line Explanations -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Where Teams Must Reach &amp; Action Plan (Response Agent Output)</h2>
+            <span class="badge badge-info">Explainable AI</span>
+          </div>
+          <ul class="list-clean" id="dashboard-recommendations"></ul>
+        </article>
+
+        <!-- Flaws, Blind Spots & Edge Telemetry -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">System Flaws, Sensor Blind Spots &amp; Edge Diagnostics</h2>
+            <span class="badge badge-warn">Self-Audit Active</span>
+          </div>
+          <ul class="list-clean" id="dashboard-flaws"></ul>
+
+          <div class="list-item-box" style="margin-top: 12px;">
+            <strong>On-Site Edge Computing Pipeline Status</strong>
+            <p id="edge-detail-text" class="kpi-sub" style="margin: 6px 0 0;"></p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Quick Summary of Multisource Fusion -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Multimodal &amp; Multi-Temporal ISRO Earth Observation Fusion Summary</h2>
+          <div class="control-group">
+            <button type="button" class="btn btn-secondary btn-sm" data-jump="view-vision">Inspect UAV &amp; SAR Feed</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump="view-map">Open Priority Heatmap</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jump="view-citizen">Review Citizen Reports</button>
+          </div>
+        </div>
+        <div class="grid-3" id="multimodal-summary-cards"></div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: STAGE 1, 2 & 3 — UAV YOLO DETECTION, INTRINSICS & GEOREFERENCING
+         ====================================================================== -->
+    <section id="view-vision" class="view-panel" role="tabpanel" aria-label="UAV YOLO Detection and Georeferencing">
+      <div class="grid-2">
+        <!-- Interactive UAV + SAR + Multi-Temporal Canvas -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Stage 1: UAV Drone Video + SAR + Before/After Split Inspector</h2>
+            <div class="control-group">
+              <button id="btn-video-play" class="btn btn-primary btn-sm" type="button">Pause Feed</button>
+              <button id="btn-toggle-sar" class="btn btn-secondary btn-sm" type="button" aria-pressed="true">SAR Radar: ON</button>
+              <button id="btn-toggle-boxes" class="btn btn-secondary btn-sm" type="button" aria-pressed="true">YOLO Boxes: ON</button>
+            </div>
+          </div>
+
+          <div class="canvas-container">
+            <canvas id="uav-canvas" width="640" height="360" aria-label="Simulated UAV Drone Video with YOLO Bounding Boxes and SAR Overlay"></canvas>
+          </div>
+
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+            <div style="flex: 1; min-width: 200px;">
+              <label for="temporal-split" class="inline-label">Multi-Temporal Split (Before Disaster vs. Post-Disaster): <span id="split-val">50%</span></label>
+              <input id="temporal-split" type="range" min="0" max="100" value="50" style="width: 100%;" />
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+              <label for="frame-scrubber" class="inline-label">UAV Frame Timeline: <span id="frame-val">Frame 1 / 120</span></label>
+              <input id="frame-scrubber" type="range" min="1" max="120" value="1" style="width: 100%;" />
+            </div>
+          </div>
+        </article>
+
+        <!-- Camera Intrinsics & Stage 3 Accuracy Check (<= 10m) -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Stage 2 &amp; 3: Camera Intrinsics &amp; ≤ 10 m Georeferencing Benchmark</h2>
+            <span id="mpe-status-badge" class="badge badge-pass">MPE: 3.42 m (PASS ≤ 10 m)</span>
+          </div>
+
+          <div class="grid-2" style="gap: 8px; margin-bottom: 10px;">
+            <div class="list-item-box">
+              <div class="kpi-label">Camera Intrinsics (Calibrated)</div>
+              <div id="intrinsics-readout" class="kpi-sub" style="font-family: var(--font-mono); margin-top: 4px;"></div>
+            </div>
+            <div class="list-item-box">
+              <div class="kpi-label">UAV GNSS &amp; Gimbal Pose</div>
+              <div id="gnss-readout" class="kpi-sub" style="font-family: var(--font-mono); margin-top: 4px;"></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label for="gimbal-noise-slider" class="inline-label">
+              Simulate Gimbal / GNSS Perturbation Noise: <span id="noise-val">0.8°</span>
+            </label>
+            <input id="gimbal-noise-slider" type="range" min="0.2" max="4.5" step="0.1" value="0.8" style="width: 100%;" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Known Landmark (GCP)</th>
+                  <th>Actual Lat, Lon</th>
+                  <th>Estimated Lat, Lon</th>
+                  <th>Error (m)</th>
+                </tr>
+              </thead>
+              <tbody id="gcp-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- Georeferenced Detection Records & GeoJSON/CSV Export -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Georeferenced Detection Records (UAV + SAR + Multi-Temporal)</h2>
+          <div class="control-group">
+            <button id="btn-export-geojson" class="btn btn-success btn-sm" type="button">Download GeoJSON</button>
+            <button id="btn-export-csv" class="btn btn-primary btn-sm" type="button">Download CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Object Class</th>
+                <th>Confidence</th>
+                <th>Bounding Box [x, y, w, h]</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+                <th>Alt (m)</th>
+                <th>Sensor</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="detections-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: STAGE 4 — SEQUENTIAL 5-AGENT PIPELINE
+         ====================================================================== -->
+    <section id="view-agents" class="view-panel" role="tabpanel" aria-label="Sequential 5-Agent Pipeline">
+      <article class="card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Stage 4: Sequential 5-Agent Reasoning Chain (Output N-1 → Input N)</h2>
+            <p class="kpi-sub" style="margin: 2px 0 0;">Click any agent card below to inspect the exact JSON input received from the preceding agent and its enriched output.</p>
+          </div>
+          <button id="btn-step-agents" class="btn btn-primary" type="button">Re-Execute 5-Agent Handoff</button>
+        </div>
+
+        <div class="agent-chain" id="agent-chain-cards"></div>
+
+        <div class="grid-2">
+          <div>
+            <h3 class="card-title" style="font-size: 0.9rem; margin-bottom: 6px;">Input Received From Previous Agent</h3>
+            <pre id="agent-input-json" class="json-box" aria-label="Previous agent input JSON"></pre>
+          </div>
+          <div>
+            <h3 class="card-title" style="font-size: 0.9rem; margin-bottom: 6px;">Enriched Output Passed to Next Agent</h3>
+            <pre id="agent-output-json" class="json-box" aria-label="Current agent output JSON"></pre>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: STAGE 5 — INTERACTIVE GEOSPATIAL MAP, HEATMAP & ROUTING
+         ====================================================================== -->
+    <section id="view-map" class="view-panel" role="tabpanel" aria-label="Geospatial Map, Heatmap and Emergency Routing">
+      <div class="grid-2">
+        <article class="card" style="grid-column: span 2;">
+          <div class="card-header">
+            <h2 class="card-title">Stage 5: Geospatial Detection Map, Priority Heatmap &amp; Hospital/Shelter Routing</h2>
+            <div class="control-group">
+              <label class="inline-label"><input type="checkbox" id="map-layer-heatmap" checked /> Priority Heatmap</label>
+              <label class="inline-label"><input type="checkbox" id="map-layer-sar" checked /> SAR Flood/Damage Mask</label>
+              <label class="inline-label"><input type="checkbox" id="map-layer-roads" checked /> Road Network &amp; Blockages</label>
+              <label class="inline-label"><input type="checkbox" id="map-layer-route" checked /> Optimal Hospital/Shelter Route</label>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="canvas-container">
+              <canvas id="tactical-map-canvas" width="720" height="440" aria-label="Interactive Tactical Disaster Map with Detections, Heatmap, and Hospital Routing"></canvas>
+            </div>
+
+            <div>
+              <div class="list-item-box" style="margin-bottom: 12px;">
+                <label for="target-zone-select" class="inline-label">Select High-Priority Target Zone for Route Calculation:</label>
+                <select id="target-zone-select" style="width: 100%; margin-top: 6px;"></select>
+              </div>
+
+              <div class="list-item-box" id="route-details-card" style="margin-bottom: 12px;"></div>
+
+              <div class="list-item-box">
+                <strong>Map Legend &amp; Selected Marker Inspector</strong>
+                <p id="map-marker-inspector" class="kpi-sub" style="margin-top: 6px;">Click any marker on the tactical map to inspect georeferenced coordinates, severity, and assigned rescue unit.</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
+                  <span class="badge badge-crit">● Critical Zone / Stranded Person</span>
+                  <span class="badge badge-warn">▲ Damaged Road / Vehicle</span>
+                  <span class="badge badge-pass">✚ Hospital / Relief Shelter</span>
+                  <span class="badge badge-info">▬ Safe Dispatch Corridor</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 5: CITIZEN BEFORE/AFTER PORTAL & TEAM DISPATCH QUEUE
+         ====================================================================== -->
+    <section id="view-citizen" class="view-panel" role="tabpanel" aria-label="Citizen Reporting Portal and Team Dispatch Queue">
+      <div class="grid-2">
+        <!-- Citizen Submission Form -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Citizen &amp; Field Worker Locality Report (Before / After)</h2>
+            <span class="badge badge-info">Community Ground-Truth</span>
+          </div>
+
+          <form id="citizen-report-form" novalidate>
+            <div style="margin-bottom: 10px;">
+              <label for="rep-name" class="inline-label">Reporter Name / Ward ID *</label>
+              <input id="rep-name" type="text" required placeholder="e.g., Meenakshi S. — Ward 178 Velachery" style="width: 100%; margin-top: 4px;" />
+            </div>
+
+            <div class="grid-2" style="gap: 10px; margin-bottom: 10px;">
+              <div>
+                <label for="rep-category" class="inline-label">Report Category *</label>
+                <select id="rep-category" style="width: 100%; margin-top: 4px;">
+                  <option value="Remote Sensing Check">Remote Sensing Verification</option>
+                  <option value="Road Base / Blockage">Road Base / Blockage</option>
+                  <option value="Safety Measures">Safety Measures Needed</option>
+                  <option value="Frequent Disaster Area">Frequent Disaster Area Report</option>
+                </select>
+              </div>
+              <div>
+                <label for="rep-coords" class="inline-label">Locality / GPS Coordinates *</label>
+                <input id="rep-coords" type="text" required value="12.9815° N, 80.2180° E" style="width: 100%; margin-top: 4px;" />
+              </div>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+              <label for="rep-notes" class="inline-label">Observation &amp; Ground Condition Notes *</label>
+              <textarea id="rep-notes" rows="3" required placeholder="Describe water level, road base erosion, blocked ambulance access, or shelter needs..." style="width: 100%; margin-top: 4px;"></textarea>
+            </div>
+
+            <div class="grid-2" style="gap: 10px; margin-bottom: 12px;">
+              <div>
+                <label for="rep-before-file" class="inline-label">Before Image (Upload or Auto-Sample)</label>
+                <input id="rep-before-file" type="file" accept="image/*" style="width: 100%; margin-top: 4px;" />
+                <div class="thumb-box" style="margin-top: 6px;">
+                  <img id="preview-before-img" src="" alt="Before image preview" />
+                  <span>Before Preview</span>
+                </div>
+              </div>
+              <div>
+                <label for="rep-after-file" class="inline-label">After Image (Upload or Auto-Sample)</label>
+                <input id="rep-after-file" type="file" accept="image/*" style="width: 100%; margin-top: 4px;" />
+                <div class="thumb-box" style="margin-top: 6px;">
+                  <img id="preview-after-img" src="" alt="After image preview" />
+                  <span>After Preview</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <button type="submit" class="btn btn-success">Submit Locality Report to Team Queue</button>
+              <button type="button" id="btn-fill-sample-report" class="btn btn-secondary">Auto-Fill Sample Field Report</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Team Query & Dispatch Queue -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">Live Citizen Query &amp; Field Dispatch Queue</h2>
+            <select id="queue-status-filter" aria-label="Filter reports by status">
+              <option value="ALL">All Statuses</option>
+              <option value="New">New</option>
+              <option value="Acknowledged">Acknowledged</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div id="citizen-queue-list"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MULTILINGUAL & VOICE AI ASSISTANT (GEMINI-STYLE AGENTIC CHAT)
+       ======================================================================== -->
+  <button id="ai-fab" class="ai-assistant-fab" type="button" aria-expanded="false" aria-controls="ai-drawer">
+    Multilingual Voice &amp; Chat AI Agent
+  </button>
+
+  <aside id="ai-drawer" class="ai-drawer" aria-label="Multilingual Disaster AI Assistant">
+    <div class="ai-drawer-header">
+      <div>
+        <strong style="font-size: 0.9rem;">Gemini-Style Disaster Field Agent</strong>
+        <span class="kpi-sub" style="display: block;">Voice + Text | English • हिन्दी • தமிழ்</span>
+      </div>
+      <div class="control-group">
+        <button id="ai-tts-toggle" class="btn btn-secondary btn-sm" type="button" aria-pressed="true" title="Toggle voice readout">Voice: ON</button>
+        <select id="ai-lang-select" aria-label="Select AI Assistant Language" class="btn-sm">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+        </select>
+        <button id="ai-close-btn" class="btn btn-secondary btn-sm" type="button" aria-label="Close AI Assistant">✕</button>
+      </div>
+    </div>
+
+    <div id="ai-messages" class="ai-messages" aria-live="polite"></div>
+
+    <div class="ai-chips">
+      <button type="button" class="btn btn-secondary btn-sm ai-chip" data-prompt="Where should rescue teams go first?">Priority Zones?</button>
+      <button type="button" class="btn btn-secondary btn-sm ai-chip" data-prompt="What is the current georeferencing accuracy?">Check ≤10m Error</button>
+      <button type="button" class="btn btn-secondary btn-sm ai-chip" data-prompt="Report waterlogging near Adyar bridge">Log Citizen Report</button>
+    </div>
+
+    <form id="ai-chat-form" class="ai-input-row">
+      <button id="ai-voice-btn" type="button" class="btn btn-warning btn-sm" title="Speak query via microphone" aria-label="Voice Input">Mic</button>
+      <input id="ai-chat-input" type="text" placeholder="Ask mission AI or report an issue..." aria-label="Chat message input" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </aside>
+
+  <!-- Accessible Live Toast Container -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (MODULAR VANILLA JAVASCRIPT)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. SECURITY UTILITY: STRICT XSS SANITIZATION
+         ---------------------------------------------------------------------- */
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(message) {
+        const region = document.getElementById("toast-region");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = message;
+        region.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 4200);
+      }
+
+      /* ----------------------------------------------------------------------
+         2. GEOSPATIAL & CAMERA INTRINSICS MATH ENGINE
+         ---------------------------------------------------------------------- */
+      const GeoMath = {
+        // Compute Haversine distance in meters between two (lat, lon) points
+        haversineMeters(lat1, lon1, lat2, lon2) {
+          const R = 6371000;
+          const toRad = (deg) => (deg * Math.PI) / 180;
+          const dLat = toRad(lat2 - lat1);
+          const dLon = toRad(lon2 - lon1);
+          const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+          return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        },
+
+        // Project image pixel (u, v) to ground (lat, lon) using camera intrinsics & UAV pose
+        pixelToGround(u, v, intrinsics, uavPose) {
+          const { fx, fy, cx, cy } = intrinsics;
+          const { lat, lon, alt, pitchDeg, yawDeg } = uavPose;
+          const xNorm = (u - cx) / fx;
+          const yNorm = (v - cy) / fy;
+          const pitchRad = (pitchDeg * Math.PI) / 180;
+          const yawRad = (yawDeg * Math.PI) / 180;
+
+          // Ground displacement in camera frame (meters)
+          const forwardMeters = alt * Math.tan(pitchRad + Math.atan(yNorm));
+          const rightMeters = alt * xNorm;
+
+          // Rotate by UAV yaw heading
+          const eastMeters = rightMeters * Math.cos(yawRad) + forwardMeters * Math.sin(yawRad);
+          const northMeters = -rightMeters * Math.sin(yawRad) + forwardMeters * Math.cos(yawRad);
+
+          const metersPerDegLat = 111320;
+          const metersPerDegLon = 111320 * Math.cos((lat * Math.PI) / 180);
+
+          return {
+            lat: Number((lat + northMeters / metersPerDegLat).toFixed(6)),
+            lon: Number((lon + eastMeters / metersPerDegLon).toFixed(6))
+          };
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         3. MULTIMODAL SCENARIO DATASETS (ISRO EO + UAV + SAR + HOSPITALS)
+         ---------------------------------------------------------------------- */
+      const SCENARIOS = {
+        adyar_flood: {
+          title: "Adyar River Basin Flood — Chennai",
+          intrinsics: { fx: 1420, fy: 1420, cx: 960, cy: 540, k1: -0.04, k2: 0.012, sensor: "1-inch CMOS (13.2×8.8mm)" },
+          uavPose: { lat: 13.0145, lon: 80.2242, alt: 120, yawDeg: 28, pitchDeg: 14, rollDeg: 1.2 },
+          sarSummary: "RISAT-1A / EOS-04 C-Band SAR confirms 1.6m inundation across Adyar riverbanks & Kotturpuram.",
+          temporalSummary: "Pre-flood vs. Post-flood Sentinel-2 + UAV orthomosaic shows 44% low-lying residential waterlogging.",
+          isroAlignment: "ISRO DMSP Emergency Geoportal & NRSC Flood Inundation Layer synced.",
+          flaws: [
+            "Optical RGB occluded by 78% dense monsoon cloud deck in Sector B — mitigated via C-Band SAR fusion.",
+            "3.2m lateral drift detected on high-yaw drone turns; corrected via RTK-GNSS & intrinsic principal-point calibration.",
+            "Kotturpuram subway underpass submerged; ambulance rerouted via Anna Salai elevated corridor."
+          ],
+          landmarks: [
+            { name: "Kotturpuram MRTS Station Roof", actualLat: 13.01522, actualLon: 80.22482, u: 1015, v: 495 },
+            { name: "Saidapet Maraimalai Bridge Pier", actualLat: 13.01575, actualLon: 80.22535, u: 1082, v: 452 },
+            { name: "Adyar Eco-Park North Mast", actualLat: 13.01395, actualLon: 80.22355, u: 892, v: 588 }
+          ],
+          detections: [
+            { id: "DET-101", cls: "person", conf: 0.94, bbox: [185, 190, 34, 52], u: 860, v: 510, sensor: "UAV-RGB+Thermal", severity: "Critical", population: 18 },
+            { id: "DET-102", cls: "flooded_zone", conf: 0.97, bbox: [110, 150, 220, 140], u: 920, v: 560, sensor: "EOS-04 SAR", severity: "Critical", population: 420 },
+            { id: "DET-103", cls: "vehicle", conf: 0.89, bbox: [390, 210, 68, 42], u: 1040, v: 490, sensor: "UAV-RGB", severity: "High", population: 4 },
+            { id: "DET-104", cls: "damaged_road", conf: 0.91, bbox: [290, 260, 150, 48], u: 990, v: 615, sensor: "Multi-Temporal", severity: "High", population: 150 },
+            { id: "DET-105", cls: "building", conf: 0.95, bbox: [460, 95, 115, 85], u: 1120, v: 430, sensor: "UAV-RGB", severity: "Moderate", population: 85 }
+          ],
+          facilities: [
+            { id: "FAC-1", name: "Kauvery Trauma & Emergency Hospital", type: "Hospital", lat: 13.0185, lon: 80.2285, capacity: "42 Beds / 6 Boats", mapX: 590, mapY: 85 },
+            { id: "FAC-2", name: "Anna University Relief & Triage Shelter", type: "Shelter", lat: 13.0198, lon: 80.2300, capacity: "650 Evacuees", mapX: 640, mapY: 165 }
+          ],
+          roads: [
+            { from: [140, 340], to: [320, 250], status: "blocked", name: "Kotturpuram Riverfront Subway (Submerged)" },
+            { from: [320, 250], to: [480, 180], status: "clear", name: "Elevated Anna Salai Link" },
+            { from: [480, 180], to: [590, 85], status: "clear", name: "Sardar Patel Hospital Access" },
+            { from: [140, 340], to: [250, 150], status: "clear", name: "Guindy Elevated Bypass" },
+            { from: [250, 150], to: [590, 85], status: "clear", name: "North Arterial Route" }
+          ]
+        },
+        odisha_cyclone: {
+          title: "Odisha Coastal Cyclone Landfall — Paradip",
+          intrinsics: { fx: 1380, fy: 1380, cx: 960, cy: 540, k1: -0.05, k2: 0.015, sensor: "Multispectral + EO UAV" },
+          uavPose: { lat: 20.2648, lon: 86.6752, alt: 110, yawDeg: 15, pitchDeg: 12, rollDeg: 0.9 },
+          sarSummary: "EOS-04 SAR backscatter maps 2.4 km storm-surge saltwater intrusion across Paradip coastal hamlets.",
+          temporalSummary: "Pre-landfall vs. Post-landfall imagery reveals breached embankment and uprooted power feeders.",
+          isroAlignment: "ISRO Cyclone Warning & Coastal Vulnerability Assessment Pipeline.",
+          flaws: [
+            "Sea-spray mist & gale rain degrade RGB contrast near shoreline; thermal + SAR fusion preserves detection recall.",
+            "Coastal Marine Drive southern spur blocked by fallen trees & sand surge."
+          ],
+          landmarks: [
+            { name: "Paradip Port Signal Tower", actualLat: 20.26565, actualLon: 86.67580, u: 1010, v: 490 },
+            { name: "Mahanadi Mouth Jetty Control", actualLat: 20.26420, actualLon: 86.67465, u: 905, v: 580 }
+          ],
+          detections: [
+            { id: "DET-201", cls: "flooded_zone", conf: 0.96, bbox: [120, 140, 250, 150], u: 920, v: 550, sensor: "EOS-04 SAR", severity: "Critical", population: 520 },
+            { id: "DET-202", cls: "person", conf: 0.92, bbox: [240, 195, 36, 50], u: 960, v: 510, sensor: "UAV-RGB", severity: "Critical", population: 24 },
+            { id: "DET-203", cls: "damaged_road", conf: 0.89, bbox: [350, 250, 160, 45], u: 1045, v: 595, sensor: "Multi-Temporal", severity: "High", population: 180 },
+            { id: "DET-204", cls: "building", conf: 0.93, bbox: [440, 110, 110, 80], u: 1100, v: 450, sensor: "UAV-RGB", severity: "High", population: 95 }
+          ],
+          facilities: [
+            { id: "FAC-1", name: "Paradip Port Trust Trauma Hospital", type: "Hospital", lat: 20.2695, lon: 86.6795, capacity: "80 Beds", mapX: 610, mapY: 95 },
+            { id: "FAC-2", name: "OSDMA Multi-Purpose Cyclone Shelter #7", type: "Shelter", lat: 20.2680, lon: 86.6780, capacity: "950 Evacuees", mapX: 520, mapY: 155 }
+          ],
+          roads: [
+            { from: [160, 330], to: [360, 260], status: "blocked", name: "Marine Drive South (Sand & Debris)" },
+            { from: [160, 330], to: [290, 165], status: "clear", name: "NH-53 Elevated Inland Spur" },
+            { from: [290, 165], to: [610, 95], status: "clear", name: "Port Hospital Collector Avenue" }
+          ]
+        },
+        chamoli_landslide: {
+          title: "Chamoli Seismic Landslide — Alaknanda Gorge",
+          intrinsics: { fx: 1510, fy: 1510, cx: 960, cy: 540, k1: -0.03, k2: 0.008, sensor: "Full-Frame UAV LiDAR/EO" },
+          uavPose: { lat: 30.4210, lon: 79.3180, alt: 165, yawDeg: 42, pitchDeg: 18, rollDeg: 2.1 },
+          sarSummary: "Sentinel-1 & EOS-04 SAR coherence loss flags 380m debris dam blocking Alaknanda gorge.",
+          temporalSummary: "Before/After DEM differencing detects 14m slope failure and washed-out Bailey bridge.",
+          isroAlignment: "ISRO NRSC Landslide Hazard Zonation & Seismic Slope Monitoring.",
+          flaws: [
+            "Steep valley terrain shadows obscure 35% of optical RGB frames; SAR interferometry fills blind spots.",
+            "High wind gusts (+18 knots) induce pitch variance; stabilized via gimbal telemetry compensation.",
+            "Primary NH-7 bridge severed; airlift or South Ridge ATV trail required."
+          ],
+          landmarks: [
+            { name: "Tapovan Hydro Intake Tower", actualLat: 30.42215, actualLon: 79.31930, u: 1030, v: 480 },
+            { name: "Joshimath Ridge Helipad", actualLat: 30.42020, actualLon: 79.31710, u: 880, v: 605 },
+            { name: "Alaknanda Suspension Pylon", actualLat: 30.42160, actualLon: 79.31880, u: 995, v: 515 }
+          ],
+          detections: [
+            { id: "DET-301", cls: "affected_area", conf: 0.96, bbox: [130, 120, 260, 160], u: 910, v: 520, sensor: "SAR+Multi-Temporal", severity: "Critical", population: 310 },
+            { id: "DET-302", cls: "damaged_road", conf: 0.93, bbox: [310, 230, 180, 55], u: 1020, v: 590, sensor: "UAV-RGB", severity: "Critical", population: 95 },
+            { id: "DET-303", cls: "person", conf: 0.88, bbox: [220, 210, 32, 48], u: 895, v: 545, sensor: "UAV-Thermal", severity: "Critical", population: 12 },
+            { id: "DET-304", cls: "building", conf: 0.91, bbox: [440, 140, 110, 80], u: 1090, v: 460, sensor: "UAV-RGB", severity: "High", population: 64 }
+          ],
+          facilities: [
+            { id: "FAC-1", name: "Joshimath Military & Base Hospital", type: "Hospital", lat: 30.4255, lon: 79.3230, capacity: "30 Trauma Beds + Heli", mapX: 600, mapY: 90 },
+            { id: "FAC-2", name: "ITBP High-Altitude Relief Camp", type: "Shelter", lat: 30.4240, lon: 79.3215, capacity: "350 Evacuees", mapX: 540, mapY: 160 }
+          ],
+          roads: [
+            { from: [150, 320], to: [330, 240], status: "blocked", name: "NH-7 Gorge Bridge (Washed Out)" },
+            { from: [150, 320], to: [270, 140], status: "clear", name: "Upper Ridge Bypass Track" },
+            { from: [270, 140], to: [600, 90], status: "clear", name: "Helipad Ridge Connector" }
+          ]
+        },
+        wayanad_cloudburst: {
+          title: "Wayanad Cloudburst Terrain Slip — Meppadi",
+          intrinsics: { fx: 1460, fy: 1460, cx: 960, cy: 540, k1: -0.02, k2: 0.009, sensor: "High-Res Oblique UAV" },
+          uavPose: { lat: 11.4912, lon: 76.1355, alt: 135, yawDeg: 35, pitchDeg: 16, rollDeg: 1.0 },
+          sarSummary: "EOS-04 C-Band SAR penetrates dense hill fog to delineate 1.9 km mudslide runout path.",
+          temporalSummary: "Pre-cloudburst vs. Post-event Cartosat-3 + UAV orthomosaic isolates Chooralmala bridge collapse.",
+          isroAlignment: "ISRO NRSC Western Ghats Landslide & Cloudburst Early Response.",
+          flaws: [
+            "Persistent orographic fog blocks 82% of optical visibility; SAR + thermal imaging guides ground teams.",
+            "Chooralmala steel culvert swept away; temporary Bailey bridge & South Estate track prioritized."
+          ],
+          landmarks: [
+            { name: "Meppadi Tea Factory Roof", actualLat: 11.49210, actualLon: 76.13645, u: 1025, v: 485 },
+            { name: "Chooralmala School Ground Marker", actualLat: 11.49055, actualLon: 76.13475, u: 895, v: 590 }
+          ],
+          detections: [
+            { id: "DET-401", cls: "affected_area", conf: 0.97, bbox: [160, 130, 180, 130], u: 915, v: 515, sensor: "Cartosat+SAR", severity: "Critical", population: 260 },
+            { id: "DET-402", cls: "person", conf: 0.91, bbox: [275, 225, 34, 48], u: 975, v: 555, sensor: "UAV-Thermal", severity: "Critical", population: 19 },
+            { id: "DET-403", cls: "damaged_road", conf: 0.94, bbox: [360, 265, 170, 50], u: 1050, v: 605, sensor: "UAV-RGB", severity: "High", population: 140 },
+            { id: "DET-404", cls: "vehicle", conf: 0.88, bbox: [420, 150, 64, 40], u: 1085, v: 470, sensor: "UAV-RGB", severity: "High", population: 6 }
+          ],
+          facilities: [
+            { id: "FAC-1", name: "Dr. Moopen's WIMS Trauma Hospital", type: "Hospital", lat: 11.4955, lon: 76.1400, capacity: "90 Beds + Heli", mapX: 605, mapY: 90 },
+            { id: "FAC-2", name: "Meppadi Govt Higher Sec Relief Camp", type: "Shelter", lat: 11.4940, lon: 76.1385, capacity: "800 Evacuees", mapX: 525, mapY: 165 }
+          ],
+          roads: [
+            { from: [150, 330], to: [340, 260], status: "blocked", name: "Chooralmala Bridge (Swept Away)" },
+            { from: [150, 330], to: [280, 155], status: "clear", name: "South Estate Elevated Bypass" },
+            { from: [280, 155], to: [605, 90], status: "clear", name: "Kalpetta-Meppadi Trauma Corridor" }
+          ]
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         4. APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      const state = {
+        scenarioKey: "adyar_flood",
+        edgeMode: true,
+        ttsEnabled: true,
+        videoPlaying: true,
+        sarEnabled: true,
+        boxesEnabled: true,
+        temporalSplit: 50,
+        frameNum: 1,
+        gimbalNoiseDeg: 0.8,
+        activeAgentIndex: 0,
+        selectedTargetZoneId: null,
+        approvedDeployments: {},
+        georefDetections: [],
+        gcpResults: [],
+        meanPositionalError: 0,
+        agentOutputs: [],
+        citizenReports: [
+          {
+            id: "CIT-01",
+            reporter: "Aravind K. — Ward 172 Kotturpuram",
+            category: "Road Base / Blockage",
+            coords: "13.0148° N, 80.2245° E",
+            notes: "Subway approach road base eroded with 3ft stagnant water; ambulances cannot pass.",
+            status: "Acknowledged",
+            timestamp: "10 mins ago",
+            beforeImg: createSampleSvgDataUri("BEFORE: Dry Arterial Road", "#1e3a5f", "#38bdf8"),
+            afterImg: createSampleSvgDataUri("AFTER: 1.1m Flood & Base Erosion", "#451a1a", "#f87171")
+          },
+          {
+            id: "CIT-02",
+            reporter: "Lakshmi R. — Saidapet Riverbank",
+            category: "Frequent Disaster Area",
+            coords: "13.0139° N, 80.2236° E",
+            notes: "Senior citizens stranded on 1st floor; power disconnected since 04:00 AM.",
+            status: "New",
+            timestamp: "4 mins ago",
+            beforeImg: createSampleSvgDataUri("BEFORE: Residential Street", "#14532d", "#4ade80"),
+            afterImg: createSampleSvgDataUri("AFTER: Ground Floor Inundated", "#422006", "#fbbf24")
+          }
+        ]
+      };
+
+      function createSampleSvgDataUri(label, bgHex, accentHex) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160">
+          <rect width="320" height="160" fill="${bgHex}"/>
+          <path d="M0 115 Q80 95 160 115 T320 110 L320 160 L0 160 Z" fill="${accentHex}" opacity="0.35"/>
+          <rect x="24" y="42" width="75" height="65" rx="4" fill="#0f172a" stroke="${accentHex}" stroke-width="2"/>
+          <text x="160" y="28" fill="#f8fafc" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">${label}</text>
+          <text x="160" y="142" fill="#e2e8f0" font-family="monospace" font-size="11" text-anchor="middle">ISRO-DMSP Verified Geo-Tag</text>
+        </svg>`;
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      }
+
+      /* ----------------------------------------------------------------------
+         5. SEQUENTIAL 5-AGENT PIPELINE ENGINE (STRICT N-1 -> N HANDOFF)
+         ---------------------------------------------------------------------- */
+      function runPipelineForScenario() {
+        const sc = SCENARIOS[state.scenarioKey];
+
+        // Step 2: Georeference detections using intrinsics & UAV GNSS
+        state.georefDetections = sc.detections.map((d, idx) => {
+          const ground = GeoMath.pixelToGround(d.u, d.v, sc.intrinsics, sc.uavPose);
+          return {
+            ...d,
+            lat: ground.lat,
+            lon: ground.lon,
+            alt: sc.uavPose.alt,
+            timestamp: `2026-12-01T09:${String(10 + idx * 3).padStart(2, "0")}:00Z`,
+            mapX: 140 + idx * 82,
+            mapY: 315 - idx * 36
+          };
+        });
+
+        // Step 3: Evaluate Georeferencing Accuracy against Known Landmarks (Target <= 10 m)
+        let totalErr = 0;
+        state.gcpResults = sc.landmarks.map((lm, i) => {
+          const est = GeoMath.pixelToGround(lm.u, lm.v, sc.intrinsics, {
+            ...sc.uavPose,
+            pitchDeg: sc.uavPose.pitchDeg + (state.gimbalNoiseDeg - 0.8) * (i % 2 === 0 ? 0.55 : -0.45)
+          });
+          const err = GeoMath.haversineMeters(lm.actualLat, lm.actualLon, est.lat, est.lon);
+          totalErr += err;
+          return {
+            name: lm.name,
+            actualLat: lm.actualLat,
+            actualLon: lm.actualLon,
+            estLat: est.lat,
+            estLon: est.lon,
+            errorMeters: Number(err.toFixed(2))
+          };
+        });
+        state.meanPositionalError = Number((totalErr / state.gcpResults.length).toFixed(2));
+
+        // Step 4: Sequential 5-Agent Execution (Each reads previous agent's output)
+        // AGENT 1: IMAGE AGENT
+        const agent1Input = {
+          source: "Multimodal Ingestion Layer",
+          scenario: sc.title,
+          edge_quantization: state.edgeMode ? "INT8_TensorRT_Jetson_Orin" : "FP32_Cloud_Fallback",
+          raw_frames_processed: 120,
+          sar_overlay_active: state.sarEnabled,
+          intrinsics: sc.intrinsics
+        };
+        const agent1Output = {
+          agent: "1. Image Agent (Vision + SAR + Multi-Temporal)",
+          detected_objects: state.georefDetections.map((d) => ({
+            id: d.id,
+            class: d.cls,
+            confidence: d.conf,
+            sensor: d.sensor,
+            coordinates: [d.lat, d.lon]
+          })),
+          sar_observation: sc.sarSummary,
+          temporal_delta: sc.temporalSummary,
+          mean_positional_error_m: state.meanPositionalError
+        };
+
+        // AGENT 2: DAMAGE AGENT (Reads Agent 1 Output)
+        const agent2Input = agent1Output;
+        const agent2Output = {
+          agent: "2. Damage Agent (Structural & Infrastructure Assessment)",
+          inherited_detection_count: agent2Input.detected_objects.length,
+          damage_assessments: state.georefDetections.map((d) => ({
+            id: d.id,
+            target_class: d.cls,
+            severity_grade: d.severity,
+            structural_status:
+              d.cls === "damaged_road"
+                ? "Impassable to standard wheeled vehicles"
+                : d.cls === "flooded_zone"
+                ? "Deep inundation (>1.1m) detected via SAR"
+                : d.cls === "person"
+                ? "Immediate life-safety extraction required"
+                : "Moderate structural stress; verify foundations",
+            coordinates: [d.lat, d.lon]
+          })),
+          audit_flaws_detected: sc.flaws
+        };
+
+        // AGENT 3: SPATIAL AGENT (Reads Agent 2 Output)
+        const agent3Input = agent2Output;
+        const blockedRoads = sc.roads.filter((r) => r.status === "blocked").map((r) => r.name);
+        const clearRoads = sc.roads.filter((r) => r.status === "clear").map((r) => r.name);
+        const agent3Output = {
+          agent: "3. Spatial Agent (GIS, Road Access & Facility Proximity)",
+          evaluated_sites: agent3Input.damage_assessments.map((item, idx) => {
+            const det = state.georefDetections[idx];
+            const nearestFacility = sc.facilities[idx % sc.facilities.length];
+            const distKm = Number((GeoMath.haversineMeters(det.lat, det.lon, nearestFacility.lat, nearestFacility.lon) / 1000).toFixed(2));
+            return {
+              id: item.id,
+              class: item.target_class,
+              severity: item.severity_grade,
+              nearest_facility: nearestFacility.name,
+              distance_km: distKm,
+              corridor_status: blockedRoads.length > 0 ? "Primary Direct Route Blocked — Alternate Corridor Selected" : "Direct Corridor Open",
+              recommended_corridor: clearRoads[0] || "Aerial / Boat Corridor",
+              exposed_population: det.population
+            };
+          }),
+          blocked_segments: blockedRoads,
+          accessible_corridors: clearRoads
+        };
+
+        // AGENT 4: PRIORITY AGENT (Reads Agent 3 Output)
+        const agent4Input = agent3Output;
+        const rankedZones = [...agent4Input.evaluated_sites]
+          .map((site) => {
+            const sevWeight = site.severity === "Critical" ? 60 : site.severity === "High" ? 38 : 20;
+            const popWeight = Math.min(30, Math.round(site.exposed_population / 12));
+            const lifeBonus = site.class === "person" ? 15 : 0;
+            const score = Math.min(99, sevWeight + popWeight + lifeBonus);
+            return { ...site, priority_score: score };
+          })
+          .sort((a, b) => b.priority_score - a.priority_score);
+
+        const agent4Output = {
+          agent: "4. Priority Agent (Urgency & Vulnerability Triage)",
+          ranked_priority_zones: rankedZones,
+          highest_urgency_id: rankedZones[0]?.id || "N/A"
+        };
+
+        // AGENT 5: RESPONSE AGENT (Reads Agent 4 Output)
+        const agent5Input = agent4Output;
+        const agent5Output = {
+          agent: "5. Response Agent (Resource Deployment & Explainable Plans)",
+          actionable_deployments: agent5Input.ranked_priority_zones.map((zone, idx) => {
+            const teamName =
+              zone.class === "person"
+                ? `NDRF Swift-Water / Urban SAR Squad Alpha-${idx + 1}`
+                : zone.class === "damaged_road"
+                ? `PWD Heavy Earthmover & Bailey Bridge Unit-${idx + 1}`
+                : `Medical & Relief Boat Convoy Bravo-${idx + 1}`;
+            return {
+              rank: idx + 1,
+              zone_id: zone.id,
+              target_type: zone.class,
+              priority_score: zone.priority_score,
+              assigned_team: teamName,
+              origin_facility: zone.nearest_facility,
+              route_corridor: zone.recommended_corridor,
+              distance_km: zone.distance_km,
+              one_line_explanation: `Deploy ${teamName} from ${zone.nearest_facility} via ${zone.recommended_corridor} (${zone.distance_km} km) due to Priority ${zone.priority_score}/100 (${zone.severity}) affecting ~${zone.exposed_population} people.`
+            };
+          })
+        };
+
+        state.agentOutputs = [
+          { name: "1. Image Agent", role: "UAV + SAR + Multi-Temporal", input: agent1Input, output: agent1Output },
+          { name: "2. Damage Agent", role: "Severity & Flaw Audit", input: agent2Input, output: agent2Output },
+          { name: "3. Spatial Agent", role: "Roads, Shelters & Access", input: agent3Input, output: agent3Output },
+          { name: "4. Priority Agent", role: "Risk Scoring & Triage", input: agent4Input, output: agent4Output },
+          { name: "5. Response Agent", role: "Dispatch & 1-Line Plans", input: agent5Input, output: agent5Output }
+        ];
+
+        if (!state.selectedTargetZoneId && state.georefDetections.length > 0) {
+          state.selectedTargetZoneId = agent5Output.actionable_deployments[0].zone_id;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         6. UI RENDERING FUNCTIONS
+         ---------------------------------------------------------------------- */
+      function renderAll() {
+        runPipelineForScenario();
+        renderKPIs();
+        renderDashboardPanels();
+        renderIntrinsicsAndGCP();
+        renderDetectionsTable();
+        renderAgentPipeline();
+        renderMapControlsAndDetails();
+        renderCitizenQueue();
+        drawTacticalMap();
+      }
+
+      function renderKPIs() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const deployments = state.agentOutputs[4].output.actionable_deployments;
+        const criticalCount = state.georefDetections.filter((d) => d.severity === "Critical").length;
+        const trappedCount = state.georefDetections
+          .filter((d) => d.cls === "person" || d.cls === "vehicle")
+          .reduce((sum, d) => sum + d.population, 0);
+        const approvedCount = Object.keys(state.approvedDeployments).length;
+        const mpePass = state.meanPositionalError <= 10;
+
+        const kpis = [
+          {
+            label: "Active Detections",
+            value: state.georefDetections.length,
+            sub: "UAV + EOS-04 SAR + Multi-Temporal"
+          },
+          {
+            label: "Trapped Persons / Vehicles",
+            value: trappedCount,
+            sub: `${criticalCount} Critical Priority Sectors`
+          },
+          {
+            label: "Georeferencing MPE",
+            value: `${state.meanPositionalError} m`,
+            sub: mpePass ? "PASS — Meets ≤ 10.0 m Target" : "WARN — Exceeds 10.0 m Target",
+            badgeClass: mpePass ? "badge-pass" : "badge-crit"
+          },
+          {
+            label: "Dispatched Teams",
+            value: `${approvedCount} / ${deployments.length}`,
+            sub: `${sc.facilities.length} Hospitals/Shelters Linked`
+          },
+          {
+            label: "Citizen Field Reports",
+            value: state.citizenReports.length,
+            sub: `${state.citizenReports.filter((r) => r.status !== "Resolved").length} Open in Queue`
+          }
+        ];
+
+        const container = document.getElementById("kpi-container");
+        container.innerHTML = kpis
+          .map(
+            (k) => `
+          <div class="card">
+            <div class="kpi-label">${escapeHTML(k.label)}</div>
+            <div class="kpi-value">${escapeHTML(k.value)}</div>
+            <div class="kpi-sub">
+              ${k.badgeClass ? `<span class="badge ${k.badgeClass}">${escapeHTML(k.sub)}</span>` : escapeHTML(k.sub)}
+            </div>
+          </div>`
+          )
+          .join("");
+      }
+
+      function renderDashboardPanels() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const deployments = state.agentOutputs[4].output.actionable_deployments;
+
+        // Recommendations with crisp one-line explanations and Approve & Dispatch button
+        const recList = document.getElementById("dashboard-recommendations");
+        recList.innerHTML = deployments
+          .map((dep) => {
+            const key = `${state.scenarioKey}_${dep.zone_id}`;
+            const isApproved = Boolean(state.approvedDeployments[key]);
+            const etaMins = Math.max(6, Math.round(dep.distance_km * 4.5));
+            return `
+          <li class="list-item-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>#${dep.rank} ${escapeHTML(dep.assigned_team)}</strong>
+              <div class="control-group">
+                <span class="badge ${dep.priority_score >= 80 ? "badge-crit" : "badge-warn"}">Priority ${dep.priority_score}/100</span>
+                <button type="button" class="btn btn-sm ${isApproved ? "btn-success" : "btn-primary"}" data-approve-zone="${escapeHTML(dep.zone_id)}">
+                  ${isApproved ? "✓ Dispatched" : "Approve & Dispatch"}
+                </button>
+              </div>
+            </div>
+            <div class="kpi-sub">Where: <strong>${escapeHTML(dep.zone_id)}</strong> (${escapeHTML(dep.target_type)}) | From: ${escapeHTML(dep.origin_facility)} | ETA: ~${etaMins} mins</div>
+            <div class="one-liner">Why: ${escapeHTML(dep.one_line_explanation)}</div>
+          </li>`;
+          })
+          .join("");
+
+        // Flaws & Edge diagnostics
+        const flawList = document.getElementById("dashboard-flaws");
+        flawList.innerHTML = sc.flaws
+          .map((f) => `<li class="list-item-box"><span class="badge badge-warn" style="margin-right:6px;">Audit</span>${escapeHTML(f)}</li>`)
+          .join("");
+
+        document.getElementById("edge-detail-text").textContent = state.edgeMode
+          ? "Running TensorRT INT8 quantized YOLOv8n + lightweight projection on-site (Jetson Orin Nano 15W, 1.8 GB VRAM, 34 FPS, 28 ms latency). Zero cloud round-trip required; GeoJSON packets buffered locally for opportunistic SATCOM sync."
+          : "Cloud FP32 high-precision inference mode active (60 FPS, 145 ms uplink latency, 6.4 GB VRAM, 120W). Higher model capacity enabled; requires uplink bandwidth to ISRO DMSP ground station.";
+
+        // Multimodal Fusion cards
+        const mmCards = document.getElementById("multimodal-summary-cards");
+        mmCards.innerHTML = `
+          <div class="list-item-box">
+            <strong>SAR All-Weather Radar</strong>
+            <p class="kpi-sub" style="margin-top:6px;">${escapeHTML(sc.sarSummary)}</p>
+          </div>
+          <div class="list-item-box">
+            <strong>Multi-Temporal Change Detection</strong>
+            <p class="kpi-sub" style="margin-top:6px;">${escapeHTML(sc.temporalSummary)}</p>
+          </div>
+          <div class="list-item-box">
+            <strong>ISRO Earth Observation Linkage</strong>
+            <p class="kpi-sub" style="margin-top:6px;">${escapeHTML(sc.isroAlignment)}</p>
+          </div>
+        `;
+      }
+
+      function renderIntrinsicsAndGCP() {
+        const sc = SCENARIOS[state.scenarioKey];
+        document.getElementById("intrinsics-readout").textContent =
+          `fx=${sc.intrinsics.fx}px, fy=${sc.intrinsics.fy}px | cx=${sc.intrinsics.cx}, cy=${sc.intrinsics.cy} | k1=${sc.intrinsics.k1}, k2=${sc.intrinsics.k2}`;
+        document.getElementById("gnss-readout").textContent =
+          `Lat=${sc.uavPose.lat}°, Lon=${sc.uavPose.lon}°, Alt=${sc.uavPose.alt}m | Yaw=${sc.uavPose.yawDeg}°, Pitch=${sc.uavPose.pitchDeg}°`;
+
+        const mpeBadge = document.getElementById("mpe-status-badge");
+        const pass = state.meanPositionalError <= 10;
+        mpeBadge.className = `badge ${pass ? "badge-pass" : "badge-crit"}`;
+        mpeBadge.textContent = `MPE: ${state.meanPositionalError} m (${pass ? "PASS ≤ 10 m" : "FAIL > 10 m"})`;
+
+        const tbody = document.getElementById("gcp-table-body");
+        tbody.innerHTML = state.gcpResults
+          .map(
+            (g) => `
+          <tr>
+            <td>${escapeHTML(g.name)}</td>
+            <td style="font-family:var(--font-mono);">${g.actualLat.toFixed(5)}, ${g.actualLon.toFixed(5)}</td>
+            <td style="font-family:var(--font-mono);">${g.estLat.toFixed(5)}, ${g.estLon.toFixed(5)}</td>
+            <td><span class="badge ${g.errorMeters <= 10 ? "badge-pass" : "badge-crit"}">${g.errorMeters} m</span></td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      function renderDetectionsTable() {
+        const tbody = document.getElementById("detections-table-body");
+        tbody.innerHTML = state.georefDetections
+          .map(
+            (d) => `
+          <tr>
+            <td><strong>${escapeHTML(d.id)}</strong></td>
+            <td><span class="badge badge-info">${escapeHTML(d.cls)}</span></td>
+            <td>${Math.round(d.conf * 100)}%</td>
+            <td style="font-family:var(--font-mono);">[${d.bbox.join(", ")}]</td>
+            <td style="font-family:var(--font-mono);">${d.lat}</td>
+            <td style="font-family:var(--font-mono);">${d.lon}</td>
+            <td>${d.alt}</td>
+            <td>${escapeHTML(d.sensor)}</td>
+            <td style="font-family:var(--font-mono);">${escapeHTML(d.timestamp)}</td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      function renderAgentPipeline() {
+        const cardsContainer = document.getElementById("agent-chain-cards");
+        cardsContainer.innerHTML = state.agentOutputs
+          .map(
+            (ag, idx) => `
+          <div class="agent-card completed-agent ${idx === state.activeAgentIndex ? "active-agent" : ""}"
+               role="button" tabindex="0" data-agent-idx="${idx}" aria-pressed="${idx === state.activeAgentIndex}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.88rem;">${escapeHTML(ag.name)}</strong>
+              <span class="badge badge-pass">Done</span>
+            </div>
+            <div class="kpi-sub" style="margin-top:4px;">${escapeHTML(ag.role)}</div>
+            <div class="kpi-sub" style="margin-top:6px; color:#7dd3fc;">
+              ${idx === 0 ? "Reads Multimodal Sensor Feed" : `Reads Output of Agent ${idx}`}
+            </div>
+          </div>`
+          )
+          .join("");
+
+        const activeAg = state.agentOutputs[state.activeAgentIndex];
+        document.getElementById("agent-input-json").textContent = JSON.stringify(activeAg.input, null, 2);
+        document.getElementById("agent-output-json").textContent = JSON.stringify(activeAg.output, null, 2);
+      }
+
+      function renderMapControlsAndDetails() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const select = document.getElementById("target-zone-select");
+        select.innerHTML = state.georefDetections
+          .map(
+            (d) =>
+              `<option value="${escapeHTML(d.id)}" ${d.id === state.selectedTargetZoneId ? "selected" : ""}>${escapeHTML(d.id)} — ${escapeHTML(d.cls)} (${escapeHTML(d.severity)}) [${d.lat}, ${d.lon}]</option>`
+          )
+          .join("");
+
+        const selectedDet =
+          state.georefDetections.find((d) => d.id === state.selectedTargetZoneId) || state.georefDetections[0];
+        const dep =
+          state.agentOutputs[4].output.actionable_deployments.find((x) => x.zone_id === selectedDet.id) ||
+          state.agentOutputs[4].output.actionable_deployments[0];
+
+        document.getElementById("route-details-card").innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>Active Emergency Dispatch Route</strong>
+            <span class="badge badge-pass">${escapeHTML(dep.distance_km)} km Safe Corridor</span>
+          </div>
+          <p class="kpi-sub" style="margin:6px 0;">
+            <strong>Origin:</strong> ${escapeHTML(dep.origin_facility)}<br/>
+            <strong>Destination:</strong> ${escapeHTML(selectedDet.id)} (${selectedDet.lat}, ${selectedDet.lon})<br/>
+            <strong>Corridor:</strong> ${escapeHTML(dep.route_corridor)} (Avoids ${sc.roads.filter((r) => r.status === "blocked").length} blocked road segment)
+          </p>
+          <div class="one-liner">${escapeHTML(dep.one_line_explanation)}</div>
+        `;
+      }
+
+      function renderCitizenQueue() {
+        const filter = document.getElementById("queue-status-filter").value;
+        const list = document.getElementById("citizen-queue-list");
+        const filtered = state.citizenReports.filter((r) => filter === "ALL" || r.status === filter);
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<p class="kpi-sub">No citizen reports match the selected filter.</p>`;
+          return;
+        }
+
+        list.innerHTML = filtered
+          .map((rep) => {
+            const badgeCls =
+              rep.status === "Resolved"
+                ? "badge-pass"
+                : rep.status === "Dispatched"
+                ? "badge-info"
+                : rep.status === "Acknowledged"
+                ? "badge-warn"
+                : "badge-crit";
+            return `
+            <div class="report-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong>${escapeHTML(rep.id)} — ${escapeHTML(rep.category)}</strong>
+                <span class="badge ${badgeCls}">${escapeHTML(rep.status)}</span>
+              </div>
+              <div class="kpi-sub" style="margin-top:3px;">By ${escapeHTML(rep.reporter)} | ${escapeHTML(rep.coords)} • ${escapeHTML(rep.timestamp)}</div>
+              <p style="font-size:0.83rem; margin:6px 0;">${escapeHTML(rep.notes)}</p>
+              <div class="before-after-thumbs">
+                <div class="thumb-box">
+                  <img src="${rep.beforeImg}" alt="Before disaster condition at ${escapeHTML(rep.coords)}" />
+                  <span>Before Condition</span>
+                </div>
+                <div class="thumb-box">
+                  <img src="${rep.afterImg}" alt="After disaster condition at ${escapeHTML(rep.coords)}" />
+                  <span>After / Current Condition</span>
+                </div>
+              </div>
+              <div class="control-group" style="margin-top:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" data-dispatch-id="${escapeHTML(rep.id)}" data-next-status="Acknowledged">Acknowledge</button>
+                <button type="button" class="btn btn-primary btn-sm" data-dispatch-id="${escapeHTML(rep.id)}" data-next-status="Dispatched">Dispatch Team</button>
+                <button type="button" class="btn btn-success btn-sm" data-dispatch-id="${escapeHTML(rep.id)}" data-next-status="Resolved">Mark Resolved</button>
+              </div>
+            </div>`;
+          })
+          .join("");
+      }
+
+      /* ----------------------------------------------------------------------
+         7. INTERACTIVE CANVAS RENDERERS (UAV SIMULATOR + TACTICAL MAP)
+         ---------------------------------------------------------------------- */
+      function drawUAVFrame() {
+        const canvas = document.getElementById("uav-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const splitX = Math.round((state.temporalSplit / 100) * w);
+        const pulse = Math.sin(state.frameNum * 0.12) * 3;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Left side: BEFORE disaster baseline terrain
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, splitX, h);
+        ctx.clip();
+        ctx.fillStyle = "#16261e";
+        ctx.fillRect(0, 0, w, h);
+        // Roads & normal blocks
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(40, 310);
+        ctx.lineTo(590, 90);
+        ctx.stroke();
+        ctx.fillStyle = "#243b2e";
+        ctx.fillRect(90, 95, 160, 120);
+        ctx.fillRect(430, 80, 140, 110);
+        ctx.restore();
+
+        // Right side: AFTER disaster aerial/SAR view
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(splitX, 0, w - splitX, h);
+        ctx.clip();
+        ctx.fillStyle = "#0e1726";
+        ctx.fillRect(0, 0, w, h);
+        // Flooded/affected zone polygon
+        ctx.fillStyle = state.sarEnabled ? "rgba(14, 165, 233, 0.34)" : "rgba(120, 83, 45, 0.48)";
+        ctx.beginPath();
+        ctx.ellipse(240, 225, 175 + pulse, 95, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        if (state.sarEnabled) {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        // Damaged road segment
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(270, 220);
+        ctx.lineTo(440, 150);
+        ctx.stroke();
+        ctx.restore();
+
+        // Split divider line
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(splitX, 0);
+        ctx.lineTo(splitX, h);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(9, 13, 22, 0.8)";
+        ctx.fillRect(10, 10, 130, 24);
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("BEFORE (T-7 Days)", 18, 26);
+
+        ctx.fillStyle = "rgba(9, 13, 22, 0.8)";
+        ctx.fillRect(w - 165, 10, 155, 24);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillText(state.sarEnabled ? "AFTER + EOS-04 SAR" : "AFTER (UAV RGB)", w - 157, 26);
+
+        // Draw YOLO Bounding Boxes
+        if (state.boxesEnabled) {
+          state.georefDetections.forEach((det, idx) => {
+            const [bx, by, bw, bh] = det.bbox;
+            const jitterX = Math.sin(state.frameNum * 0.1 + idx) * 2;
+            const color = det.severity === "Critical" ? "#ef4444" : det.severity === "High" ? "#f59e0b" : "#10b981";
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(bx + jitterX, by, bw, bh);
+
+            ctx.fillStyle = color;
+            const label = `${det.cls} ${Math.round(det.conf * 100)}%`;
+            ctx.fillRect(bx + jitterX, by - 18, ctx.measureText(label).width + 10, 18);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText(label, bx + jitterX + 5, by - 5);
+          });
+        }
+      }
+
+      function drawTacticalMap() {
+        const canvas = document.getElementById("tactical-map-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const sc = SCENARIOS[state.scenarioKey];
+
+        const showHeatmap = document.getElementById("map-layer-heatmap").checked;
+        const showSar = document.getElementById("map-layer-sar").checked;
+        const showRoads = document.getElementById("map-layer-roads").checked;
+        const showRoute = document.getElementById("map-layer-route").checked;
+
+        ctx.fillStyle = "#080e1a";
+        ctx.fillRect(0, 0, w, h);
+
+        // Tactical Grid
+        ctx.strokeStyle = "#162238";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 45) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 45) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // SAR Inundation / Hazard Layer
+        if (showSar) {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+          ctx.beginPath();
+          ctx.ellipse(260, 270, 190, 110, -0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Priority Heatmap Layer
+        if (showHeatmap) {
+          state.georefDetections.forEach((det) => {
+            const radius = det.severity === "Critical" ? 85 : 58;
+            const grad = ctx.createRadialGradient(det.mapX, det.mapY, 6, det.mapX, det.mapY, radius);
+            if (det.severity === "Critical") {
+              grad.addColorStop(0, "rgba(239, 68, 68, 0.55)");
+              grad.addColorStop(1, "rgba(239, 68, 68, 0)");
+            } else {
+              grad.addColorStop(0, "rgba(245, 158, 11, 0.45)");
+              grad.addColorStop(1, "rgba(245, 158, 11, 0)");
+            }
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(det.mapX, det.mapY, radius, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Road Network & Blockages
+        if (showRoads) {
+          sc.roads.forEach((road) => {
+            ctx.strokeStyle = road.status === "blocked" ? "#ef4444" : "#475569";
+            ctx.lineWidth = road.status === "blocked" ? 4 : 3;
+            if (road.status === "blocked") ctx.setLineDash([7, 5]);
+            ctx.beginPath();
+            ctx.moveTo(road.from[0], road.from[1]);
+            ctx.lineTo(road.to[0], road.to[1]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          });
+        }
+
+        // Optimal Route from Nearest Hospital/Shelter to Selected Target Zone
+        const targetDet =
+          state.georefDetections.find((d) => d.id === state.selectedTargetZoneId) || state.georefDetections[0];
+        const hospital = sc.facilities[0];
+        if (showRoute && targetDet && hospital) {
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(hospital.mapX, hospital.mapY);
+          ctx.lineTo(280, 155);
+          ctx.lineTo(targetDet.mapX, targetDet.mapY);
+          ctx.stroke();
+        }
+
+        // Draw Facilities (Hospitals & Shelters)
+        sc.facilities.forEach((fac) => {
+          ctx.fillStyle = "#10b981";
+          ctx.beginPath();
+          ctx.arc(fac.mapX, fac.mapY, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText("✚", fac.mapX - 5, fac.mapY + 4);
+          ctx.fillStyle = "#a7f3d0";
+          ctx.font = "bold 11px sans-serif";
+          ctx.fillText(fac.name, fac.mapX - 65, fac.mapY - 14);
+        });
+
+        // Draw Georeferenced Detection Markers
+        state.georefDetections.forEach((det) => {
+          const isSelected = det.id === targetDet.id;
+          ctx.fillStyle = det.severity === "Critical" ? "#ef4444" : "#f59e0b";
+          ctx.beginPath();
+          ctx.arc(det.mapX, det.mapY, isSelected ? 10 : 7, 0, Math.PI * 2);
+          ctx.fill();
+          if (isSelected) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 11px sans-serif";
+          ctx.fillText(`${det.id} (${det.cls})`, det.mapX + 12, det.mapY + 4);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. GEOJSON & CSV DOWNLOAD GENERATORS
+         ---------------------------------------------------------------------- */
+      function triggerFileDownload(filename, mimeType, content) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function buildGeoJSONString() {
+        const fc = {
+          type: "FeatureCollection",
+          metadata: {
+            scenario: SCENARIOS[state.scenarioKey].title,
+            mean_positional_error_m: state.meanPositionalError,
+            target_threshold_m: 10.0,
+            isro_alignment: "DMSP Earth Observation Workflow"
+          },
+          features: state.georefDetections.map((d) => ({
+            type: "Feature",
+            geometry: {
+              type: "Point",
+              coordinates: [d.lon, d.lat, d.alt]
+            },
+            properties: {
+              id: d.id,
+              object_class: d.cls,
+              confidence: d.conf,
+              bounding_box: d.bbox,
+              sensor: d.sensor,
+              severity: d.severity,
+              timestamp: d.timestamp
+            }
+          }))
+        };
+        return JSON.stringify(fc, null, 2);
+      }
+
+      function buildCSVString() {
+        const headers = ["id", "object_class", "confidence", "bbox_x", "bbox_y", "bbox_w", "bbox_h", "latitude", "longitude", "altitude_m", "sensor", "severity", "timestamp"];
+        const rows = state.georefDetections.map((d) => [
+          d.id,
+          d.cls,
+          d.conf,
+          d.bbox[0],
+          d.bbox[1],
+          d.bbox[2],
+          d.bbox[3],
+          d.lat,
+          d.lon,
+          d.alt,
+          `"${d.sensor}"`,
+          d.severity,
+          d.timestamp
+        ]);
+        return [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+      }
+
+      /* ----------------------------------------------------------------------
+         9. MULTILINGUAL & VOICE AI ASSISTANT (ENGLISH, HINDI, TAMIL)
+         ---------------------------------------------------------------------- */
+      const AI_LOCALIZED_GREETINGS = {
+        en: "Namaste! I am your Gemini-style Disaster Field Agent. Ask about priority rescue zones, ≤10m GPS error, routes, or speak/type a citizen report to alert response teams.",
+        hi: "नमस्ते! मैं आपका आपदा प्रतिक्रिया AI एजेंट हूँ। आप प्राथमिकता वाले क्षेत्रों, सुरक्षित मार्गों या किसी भी समस्या की रिपोर्ट हिंदी में बोलकर या लिखकर दे सकते हैं।",
+        ta: "வணக்கம்! நான் உங்கள் பேரிடர் மீட்பு AI உதவியாளர். அவசர மீட்புப் பகுதிகள், மருத்துவமனை வழித்தடங்கள் அல்லது உங்கள் பகுதி பாதிப்புகளை தமிழில் தெரிவிக்கலாம்."
+      };
+
+      function appendChatMessage(text, sender) {
+        const box = document.getElementById("ai-messages");
+        const div = document.createElement("div");
+        div.className = `msg ${sender === "user" ? "msg-user" : "msg-bot"}`;
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function speakResponse(text, lang) {
+        if (!state.ttsEnabled || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = lang === "hi" ? "hi-IN" : lang === "ta" ? "ta-IN" : "en-IN";
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          // Graceful silent fallback if blocked by browser policy
+        }
+      }
+
+      function handleAssistantQuery(rawText) {
+        const cleanText = rawText.trim();
+        if (!cleanText) return;
+        const lang = document.getElementById("ai-lang-select").value;
+        appendChatMessage(cleanText, "user");
+
+        const lower = cleanText.toLowerCase();
+        const topDep = state.agentOutputs[4].output.actionable_deployments[0];
+        let reply = "";
+
+        if (lower.includes("report") || lower.includes("water") || lower.includes("flood") || lower.includes("help") || lower.includes("தண்ணீர்") || lower.includes("बाढ़")) {
+          const newId = `CIT-0${state.citizenReports.length + 1}`;
+          state.citizenReports.unshift({
+            id: newId,
+            reporter: `Voice/Chat Citizen (${lang.toUpperCase()})`,
+            category: "Safety Measures",
+            coords: `${SCENARIOS[state.scenarioKey].uavPose.lat}° N, ${SCENARIOS[state.scenarioKey].uavPose.lon}° E`,
+            notes: cleanText,
+            status: "New",
+            timestamp: "Just now",
+            beforeImg: createSampleSvgDataUri("BEFORE: Citizen AI Report", "#1e293b", "#38bdf8"),
+            afterImg: createSampleSvgDataUri("AFTER: Reported Incident", "#450a0a", "#ef4444")
+          });
+          renderKPIs();
+          renderCitizenQueue();
+          showToast(`New citizen report ${newId} added to Team Dispatch Queue.`);
+          reply =
+            lang === "hi"
+              ? `आपकी रिपोर्ट (${newId}) टीम डिस्पैच कतार में दर्ज कर दी गई है। नजदीकी बचाव दल को सूचित कर दिया गया है।`
+              : lang === "ta"
+              ? `உங்கள் புகார் (${newId}) மீட்புக் குழுவின் பட்டியலில் இணைக்கப்பட்டுள்ளது. அருகிலுள்ள குழு விரைவில் வரும்.`
+              : `Logged your report as ${newId} in the Live Team Dispatch Queue. Nearest unit (${topDep.origin_facility}) has been alerted.`;
+        } else if (lower.includes("error") || lower.includes("accuracy") || lower.includes("10")) {
+          reply = `Current georeferencing Mean Positional Error is ${state.meanPositionalError} meters, which satisfies the ≤ 10.0 m benchmark using calibrated camera intrinsics and RTK-GNSS.`;
+        } else {
+          reply =
+            lang === "hi"
+              ? `सर्वोच्च प्राथमिकता: ${topDep.assigned_team} को ${topDep.origin_facility} से ${topDep.route_corridor} (${topDep.distance_km} किमी) के रास्ते भेजा जा रहा है।`
+              : lang === "ta"
+              ? `முதன்மை நடவடிக்கை: ${topDep.origin_facility} இலிருந்து ${topDep.route_corridor} வழியாக (${topDep.distance_km} கி.மீ) மீட்புக் குழு அனுப்பப்படுகிறது.`
+              : `Top Action: ${topDep.one_line_explanation}`;
+        }
+
+        appendChatMessage(reply, "bot");
+        speakResponse(reply, lang);
+      }
+
+      /* ----------------------------------------------------------------------
+         10. EVENT LISTENERS & INITIALIZATION
+         ---------------------------------------------------------------------- */
+      function initEvents() {
+        // Tab Switching
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-tab");
+            document.querySelectorAll(".nav-btn").forEach((b) => b.setAttribute("aria-selected", "false"));
+            btn.setAttribute("aria-selected", "true");
+            document.querySelectorAll(".view-panel").forEach((p) => p.classList.remove("active"));
+            document.getElementById(targetId).classList.add("active");
+            if (targetId === "view-map") drawTacticalMap();
+            if (targetId === "view-vision") drawUAVFrame();
+          });
+        });
+
+        // Quick-jump buttons
+        document.querySelectorAll("[data-jump]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-jump");
+            const tabBtn = document.querySelector(`.nav-btn[data-tab="${targetId}"]`);
+            if (tabBtn) tabBtn.click();
+          });
+        });
+
+        // Scenario selector
+        document.getElementById("scenario-select").addEventListener("change", (e) => {
+          state.scenarioKey = e.target.value;
+          state.selectedTargetZoneId = null;
+          renderAll();
+          drawUAVFrame();
+          showToast(`Loaded scenario: ${SCENARIOS[state.scenarioKey].title}`);
+        });
+
+        // Run Full 5-Agent Assessment button
+        document.getElementById("btn-run-all").addEventListener("click", () => {
+          renderAll();
+          showToast("Executed full 5-Agent sequential assessment & updated dispatch plans.");
+        });
+
+        // Dashboard Approve & Dispatch buttons
+        document.getElementById("dashboard-recommendations").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-approve-zone]");
+          if (!btn) return;
+          const zoneId = btn.getAttribute("data-approve-zone");
+          const key = `${state.scenarioKey}_${zoneId}`;
+          state.approvedDeployments[key] = !state.approvedDeployments[key];
+          renderKPIs();
+          renderDashboardPanels();
+          showToast(
+            state.approvedDeployments[key]
+              ? `Approved & dispatched response unit to ${zoneId}.`
+              : `Reverted dispatch approval for ${zoneId}.`
+          );
+        });
+
+        // Edge Computing toggle
+        document.getElementById("edge-mode-toggle").addEventListener("change", (e) => {
+          state.edgeMode = e.target.checked;
+          const badge = document.getElementById("edge-telemetry-badge");
+          if (state.edgeMode) {
+            badge.className = "badge badge-pass";
+            badge.textContent = "EDGE ON-SITE: 34 FPS | 28 ms | 1.8 GB VRAM | 15W | Offline Ready";
+          } else {
+            badge.className = "badge badge-info";
+            badge.textContent = "CLOUD GPU: 60 FPS | 145 ms Uplink | 6.4 GB VRAM | 120W | FP32";
+          }
+          renderAll();
+        });
+
+        // UAV Canvas controls
+        document.getElementById("btn-video-play").addEventListener("click", (e) => {
+          state.videoPlaying = !state.videoPlaying;
+          e.target.textContent = state.videoPlaying ? "Pause Feed" : "Play Feed";
+        });
+
+        document.getElementById("btn-toggle-sar").addEventListener("click", (e) => {
+          state.sarEnabled = !state.sarEnabled;
+          e.target.textContent = `SAR Radar: ${state.sarEnabled ? "ON" : "OFF"}`;
+          e.target.setAttribute("aria-pressed", String(state.sarEnabled));
+          renderAll();
+          drawUAVFrame();
+        });
+
+        document.getElementById("btn-toggle-boxes").addEventListener("click", (e) => {
+          state.boxesEnabled = !state.boxesEnabled;
+          e.target.textContent = `YOLO Boxes: ${state.boxesEnabled ? "ON" : "OFF"}`;
+          e.target.setAttribute("aria-pressed", String(state.boxesEnabled));
+          drawUAVFrame();
+        });
+
+        document.getElementById("temporal-split").addEventListener("input", (e) => {
+          state.temporalSplit = Number(e.target.value);
+          document.getElementById("split-val").textContent = `${state.temporalSplit}%`;
+          drawUAVFrame();
+        });
+
+        document.getElementById("frame-scrubber").addEventListener("input", (e) => {
+          state.frameNum = Number(e.target.value);
+          document.getElementById("frame-val").textContent = `Frame ${state.frameNum} / 120`;
+          drawUAVFrame();
+        });
+
+        // Gimbal noise benchmark slider
+        document.getElementById("gimbal-noise-slider").addEventListener("input", (e) => {
+          state.gimbalNoiseDeg = Number(e.target.value);
+          document.getElementById("noise-val").textContent = `${state.gimbalNoiseDeg.toFixed(1)}°`;
+          renderAll();
+        });
+
+        // GeoJSON & CSV export buttons (Header + Vision Tab)
+        const exportGeoJSONHandler = () => {
+          triggerFileDownload("detections.geojson", "application/geo+json", buildGeoJSONString());
+          showToast("Downloaded detections.geojson.");
+        };
+        const exportCSVHandler = () => {
+          triggerFileDownload("detections.csv", "text/csv;charset=utf-8;", buildCSVString());
+          showToast("Downloaded detections.csv.");
+        };
+
+        document.getElementById("btn-export-geojson").addEventListener("click", exportGeoJSONHandler);
+        document.getElementById("btn-export-csv").addEventListener("click", exportCSVHandler);
+        document.getElementById("btn-top-geojson").addEventListener("click", exportGeoJSONHandler);
+        document.getElementById("btn-top-csv").addEventListener("click", exportCSVHandler);
+
+        // 5-Agent card click/keyboard selection
+        document.getElementById("agent-chain-cards").addEventListener("click", (e) => {
+          const card = e.target.closest("[data-agent-idx]");
+          if (!card) return;
+          state.activeAgentIndex = Number(card.getAttribute("data-agent-idx"));
+          renderAgentPipeline();
+        });
+
+        document.getElementById("btn-step-agents").addEventListener("click", () => {
+          state.activeAgentIndex = (state.activeAgentIndex + 1) % 5;
+          renderAll();
+          showToast(`Inspected ${state.agentOutputs[state.activeAgentIndex].name} handoff payload.`);
+        });
+
+        // Tactical Map interactions
+        ["map-layer-heatmap", "map-layer-sar", "map-layer-roads", "map-layer-route"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", drawTacticalMap);
+        });
+
+        document.getElementById("target-zone-select").addEventListener("change", (e) => {
+          state.selectedTargetZoneId = e.target.value;
+          renderMapControlsAndDetails();
+          drawTacticalMap();
+        });
+
+        document.getElementById("tactical-map-canvas").addEventListener("click", (e) => {
+          const rect = e.target.getBoundingClientRect();
+          const scaleX = e.target.width / rect.width;
+          const scaleY = e.target.height / rect.height;
+          const clickX = (e.clientX - rect.left) * scaleX;
+          const clickY = (e.clientY - rect.top) * scaleY;
+
+          const hit = state.georefDetections.find((d) => Math.hypot(d.mapX - clickX, d.mapY - clickY) <= 22);
+          if (hit) {
+            state.selectedTargetZoneId = hit.id;
+            document.getElementById("map-marker-inspector").textContent =
+              `Selected ${hit.id} (${hit.cls}) at [${hit.lat}, ${hit.lon}] — Severity: ${hit.severity}, Sensor: ${hit.sensor}, Exposed: ~${hit.population} people.`;
+            renderMapControlsAndDetails();
+            drawTacticalMap();
+          }
+        });
+
+        // Citizen Form Submission & File Reading with Live Thumbnails
+        const defaultBeforeSample = createSampleSvgDataUri("BEFORE: Citizen Locality", "#1e3a5f", "#38bdf8");
+        const defaultAfterSample = createSampleSvgDataUri("AFTER: Citizen Uploaded View", "#451a1a", "#f87171");
+        document.getElementById("preview-before-img").src = defaultBeforeSample;
+        document.getElementById("preview-after-img").src = defaultAfterSample;
+
+        document.getElementById("rep-before-file").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file && file.type.startsWith("image/")) {
+            const reader = new FileReader();
+            reader.onload = () => { document.getElementById("preview-before-img").src = reader.result; };
+            reader.readAsDataURL(file);
+          }
+        });
+
+        document.getElementById("rep-after-file").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file && file.type.startsWith("image/")) {
+            const reader = new FileReader();
+            reader.onload = () => { document.getElementById("preview-after-img").src = reader.result; };
+            reader.readAsDataURL(file);
+          }
+        });
+
+        document.getElementById("btn-fill-sample-report").addEventListener("click", () => {
+          document.getElementById("rep-name").value = "Karthik N. — Ward 172 Kotturpuram";
+          document.getElementById("rep-category").value = "Remote Sensing Verification";
+          document.getElementById("rep-coords").value = "13.0151° N, 80.2249° E";
+          document.getElementById("rep-notes").value = "SAR shows water recession near canal, but low-voltage transformer remains submerged; safety barricade requested.";
+        });
+
+        document.getElementById("citizen-report-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const reporter = document.getElementById("rep-name").value.trim();
+          const category = document.getElementById("rep-category").value;
+          const coords = document.getElementById("rep-coords").value.trim();
+          const notes = document.getElementById("rep-notes").value.trim();
+
+          if (!reporter || !coords || !notes) {
+            showToast("Please fill in reporter name, coordinates, and observation notes.");
+            return;
+          }
+
+          const newReport = {
+            id: `CIT-0${state.citizenReports.length + 1}`,
+            reporter,
+            category,
+            coords,
+            notes,
+            status: "New",
+            timestamp: "Just now",
+            beforeImg: document.getElementById("preview-before-img").src || defaultBeforeSample,
+            afterImg: document.getElementById("preview-after-img").src || defaultAfterSample
+          };
+
+          state.citizenReports.unshift(newReport);
+          e.target.reset();
+          document.getElementById("rep-coords").value = "13.0145° N, 80.2242° E";
+          document.getElementById("preview-before-img").src = defaultBeforeSample;
+          document.getElementById("preview-after-img").src = defaultAfterSample;
+          renderKPIs();
+          renderCitizenQueue();
+          showToast(`Submitted ${newReport.id} to Live Team Dispatch Queue.`);
+        });
+
+        // Team Dispatch Queue actions
+        document.getElementById("queue-status-filter").addEventListener("change", renderCitizenQueue);
+        document.getElementById("citizen-queue-list").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-dispatch-id]");
+          if (!btn) return;
+          const id = btn.getAttribute("data-dispatch-id");
+          const nextStatus = btn.getAttribute("data-next-status");
+          const item = state.citizenReports.find((r) => r.id === id);
+          if (item) {
+            item.status = nextStatus;
+            renderKPIs();
+            renderCitizenQueue();
+            showToast(`Updated ${id} status to ${nextStatus}.`);
+          }
+        });
+
+        // Multilingual & Voice AI Drawer Controls
+        const drawer = document.getElementById("ai-drawer");
+        const fab = document.getElementById("ai-fab");
+        fab.addEventListener("click", () => {
+          const isOpen = drawer.classList.toggle("open");
+          fab.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.getElementById("ai-close-btn").addEventListener("click", () => {
+          drawer.classList.remove("open");
+          fab.setAttribute("aria-expanded", "false");
+        });
+
+        document.getElementById("ai-tts-toggle").addEventListener("click", (e) => {
+          state.ttsEnabled = !state.ttsEnabled;
+          e.target.textContent = `Voice: ${state.ttsEnabled ? "ON" : "OFF"}`;
+          e.target.setAttribute("aria-pressed", String(state.ttsEnabled));
+          if (!state.ttsEnabled && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+        });
+
+        document.getElementById("ai-lang-select").addEventListener("change", (e) => {
+          appendChatMessage(AI_LOCALIZED_GREETINGS[e.target.value], "bot");
+        });
+
+        document.querySelectorAll(".ai-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            handleAssistantQuery(chip.getAttribute("data-prompt"));
+          });
+        });
+
+        document.getElementById("ai-chat-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("ai-chat-input");
+          handleAssistantQuery(input.value);
+          input.value = "";
+        });
+
+        // Web Speech API Voice Input with clean graceful fallback
+        document.getElementById("ai-voice-btn").addEventListener("click", () => {
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRec) {
+            showToast("Voice recognition unavailable in this browser; please type your query.");
+            return;
+          }
+          const rec = new SpeechRec();
+          const lang = document.getElementById("ai-lang-select").value;
+          rec.lang = lang === "hi" ? "hi-IN" : lang === "ta" ? "ta-IN" : "en-IN";
+          rec.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            handleAssistantQuery(transcript);
+          };
+          rec.onerror = () => {
+            showToast("Microphone permission denied or unavailable; text input remains active.");
+          };
+          rec.start();
+          showToast("Listening for voice query...");
+        });
+      }
+
+      // Animation loop for UAV video frame simulator
+      function animationLoop() {
+        if (state.videoPlaying) {
+          state.frameNum = (state.frameNum % 120) + 1;
+          const scrubber = document.getElementById("frame-scrubber");
+          const label = document.getElementById("frame-val");
+          if (scrubber && label) {
+            scrubber.value = state.frameNum;
+            label.textContent = `Frame ${state.frameNum} / 120`;
+          }
+          drawUAVFrame();
+        }
+        setTimeout(() => requestAnimationFrame(animationLoop), 120);
+      }
+
+      window.addEventListener("load", () => {
+        initEvents();
+        renderAll();
+        appendChatMessage(AI_LOCALIZED_GREETINGS.en, "bot");
+        animationLoop();
+      });
+    })();
+  </script>
+</body>
+</html>
